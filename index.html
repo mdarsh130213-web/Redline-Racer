@@ -2,16 +2,16 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Asphalt Tokyo - Smooth Handling Edition</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
-        body { background-color: #3a1458; font-family: 'Impact', 'Segoe UI', sans-serif; overflow: hidden; width: 100vw; height: 100vh; }
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+        body { background-color: #3a1458; font-family: 'Impact', 'Segoe UI', sans-serif; overflow: hidden; width: 100vw; height: 100vh; touch-action: none; }
         #canvas-container { width: 100%; height: 100%; position: absolute; top: 0; left: 0; z-index: 1; }
         
         /* MENU */
-        #menu-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 100; background: rgba(30, 10, 50, 0.85); backdrop-filter: blur(12px); display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; padding: 20px; }
-        .menu-title { font-size: 58px; color: #00f0ff; text-shadow: 0 0 20px #00f0ff, 0 0 40px #ff00aa; margin-bottom: 25px; font-style: italic; letter-spacing: 2px; }
+        #menu-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 100; background: rgba(30, 10, 50, 0.85); backdrop-filter: blur(12px); display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; padding: 20px; overflow-y: auto; }
+        .menu-title { font-size: 58px; color: #00f0ff; text-shadow: 0 0 20px #00f0ff, 0 0 40px #ff00aa; margin-bottom: 25px; font-style: italic; letter-spacing: 2px; text-align: center; }
         .selection-section { width: 100%; max-width: 900px; margin-bottom: 20px; }
         .section-label { font-size: 22px; color: #ff00aa; margin-bottom: 10px; text-shadow: 0 0 10px #ff00aa; }
         .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
@@ -34,13 +34,100 @@
         .nitro-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #ff00aa, #00ffff); transition: width 0.1s linear; }
         .pos-text { font-size: 46px; color: #fff; font-style: italic; text-shadow: 0 0 15px #ff00aa; line-height: 1; }
         .lap-text { font-size: 20px; color: #00f0ff; margin-top: 5px; }
-        .cam-indicator { position: absolute; top: 25px; left: 50%; transform: translateX(-50%); background: rgba(30, 10, 50, 0.9); border: 1px solid #00f0ff; color: #00f0ff; padding: 8px 20px; border-radius: 20px; font-size: 14px; font-family: sans-serif; box-shadow: 0 0 15px rgba(0, 240, 255, 0.4); }
+        .cam-indicator { position: absolute; top: 25px; left: 50%; transform: translateX(-50%); background: rgba(30, 10, 50, 0.9); border: 1px solid #00f0ff; color: #00f0ff; padding: 8px 20px; border-radius: 20px; font-size: 14px; font-family: sans-serif; box-shadow: 0 0 15px rgba(0, 240, 255, 0.4); pointer-events: auto; cursor: pointer; }
         
         #drift-alert { position: absolute; top: 35%; left: 50%; transform: translate(-50%, -50%); font-size: 56px; color: #ffaa00; text-shadow: 0 0 30px #ff0000; font-style: italic; display: none; }
         .bottom-bar { display: flex; justify-content: center; margin-bottom: 10px; }
         .controls-card { background: rgba(30, 10, 50, 0.9); border: 1px solid #00f0ff; border-radius: 20px; padding: 12px 30px; color: #fff; font-family: sans-serif; font-size: 14px; letter-spacing: 1px; box-shadow: 0 0 15px rgba(0, 240, 255, 0.3); }
 
-        #game-over-modal { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(20, 5, 30, 0.95); z-index: 200; display: none; flex-direction: column; align-items: center; justify-content: center; color: #fff; }
+        #game-over-modal { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(20, 5, 30, 0.95); z-index: 200; display: none; flex-direction: column; align-items: center; justify-content: center; color: #fff; text-align: center; padding: 20px; }
+
+        /* MOBILE TOUCH CONTROLS */
+        #mobile-controls {
+            display: none;
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            width: 100%;
+            padding: 0 25px;
+            justify-content: space-between;
+            align-items: flex-end;
+            pointer-events: none;
+            z-index: 50;
+        }
+        .touch-group {
+            display: flex;
+            gap: 15px;
+            pointer-events: auto;
+            align-items: flex-end;
+        }
+        .touch-action-col {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: center;
+        }
+        .touch-btn {
+            background: rgba(30, 10, 50, 0.75);
+            border: 2px solid #00f0ff;
+            color: #fff;
+            border-radius: 50%;
+            width: 72px;
+            height: 72px;
+            font-family: 'Impact', sans-serif;
+            font-size: 20px;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+            backdrop-filter: blur(4px);
+            touch-action: none;
+            transition: transform 0.05s, background 0.05s;
+        }
+        .touch-btn.pressed {
+            background: rgba(0, 240, 255, 0.45);
+            transform: scale(0.92);
+            box-shadow: 0 0 25px rgba(0, 240, 255, 0.9);
+        }
+        .touch-btn.pink {
+            border-color: #ff00aa;
+            box-shadow: 0 0 15px rgba(255, 0, 170, 0.4);
+        }
+        .touch-btn.pink.pressed {
+            background: rgba(255, 0, 170, 0.45);
+            box-shadow: 0 0 25px rgba(255, 0, 170, 0.9);
+        }
+        .touch-btn.gas-btn {
+            width: 84px;
+            height: 84px;
+            font-size: 22px;
+        }
+        .touch-btn.small-btn {
+            width: 62px;
+            height: 62px;
+            font-size: 16px;
+        }
+
+        /* Show touch controls & scale HUD cleanly on mobile/touch screens */
+        @media (pointer: coarse), (max-width: 900px) {
+            #mobile-controls { display: flex; }
+            .bottom-bar { display: none; }
+            #hud { padding: 12px 15px; }
+            .speed-panel, .race-info { padding: 8px 14px; }
+            .speed-number { font-size: 36px; }
+            .speed-unit { font-size: 14px; }
+            .nitro-container { width: 130px; height: 12px; }
+            .pos-text { font-size: 30px; }
+            .lap-text { font-size: 14px; }
+            .cam-indicator { top: 12px; padding: 6px 12px; font-size: 11px; }
+            .menu-title { font-size: 36px; margin-bottom: 12px; }
+            .options-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+            .card { padding: 10px; }
+            .card-title { font-size: 16px; }
+            .card-desc { font-size: 11px; }
+            .start-btn { padding: 12px 40px; font-size: 24px; margin-top: 10px; }
+        }
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
@@ -103,16 +190,34 @@
                 <div><span class="speed-number" id="speed-val">0</span><span class="speed-unit">KM/H</span></div>
                 <div class="nitro-container"><div class="nitro-fill" id="nitro-bar"></div></div>
             </div>
-            <div class="cam-indicator">CAM: <span id="cam-mode-text">CHASE VIEW</span> ('C')</div>
+            <div class="cam-indicator" onclick="toggleCamera()">CAM: <span id="cam-mode-text">CHASE VIEW</span> ('C')</div>
             <div class="race-info">
                 <div class="pos-text"><span id="pos-val">1st</span><span style="font-size: 24px; color: #aaa;">/9</span></div>
-                <div class="lap-text">LAP: <span id="lap-val">1</span>/3 &nbsp;|&nbsp; <span id="time-val">00:00.0</span></div>
+                <div class="lap-text">LAP: <span id="lap-val">1</span>/2 &nbsp;|&nbsp; <span id="time-val">00:00.0</span></div>
             </div>
         </div>
         <div id="drift-alert">DRIFT!</div>
         <div class="bottom-bar">
             <div class="controls-card">
                 <b>W</b>: Gas | <b>S</b>: Brake | <b>A/D</b>: Steer | <b>SPACE</b>: Drift | <b>SHIFT</b>: Nitro | <b>C</b>: Camera
+            </div>
+        </div>
+
+        <!-- MOBILE TOUCH CONTROLS -->
+        <div id="mobile-controls">
+            <div class="touch-group">
+                <button class="touch-btn" id="btn-left">◀</button>
+                <button class="touch-btn" id="btn-right">▶</button>
+            </div>
+            <div class="touch-group">
+                <div class="touch-action-col">
+                    <button class="touch-btn pink small-btn" id="btn-drift">DRIFT</button>
+                    <button class="touch-btn pink small-btn" id="btn-brake">BRAKE</button>
+                </div>
+                <div class="touch-action-col">
+                    <button class="touch-btn pink small-btn" id="btn-nitro">NITRO</button>
+                    <button class="touch-btn gas-btn" id="btn-gas">GAS</button>
+                </div>
             </div>
         </div>
     </div>
@@ -149,6 +254,7 @@
         let currentSpeed = 0, carAngle = 0, nitroTimer = 5.0, isNitroCooling = false;
         let gameRunning = false, raceStartTime, currentLap = 1, lastProgress = 0;
         let isCockpit = false;
+        const TOTAL_LAPS = 2;
 
         const roadWidth = 52;
         let trackCurve, playerCar, aiCars = [], civilianCars = [], pedestrians = [];
@@ -304,13 +410,14 @@
             carAngle = Math.atan2(startTan.x, startTan.z);
             playerCar.rotation.y = carAngle;
 
-            // Balanced AI Speeds
+            // Balanced AI Speeds + Per-AI Lap Tracking
             const aiCols = [0xff00aa, 0x00ffff, 0xff5500, 0x9900ff, 0x00ff00, 0xffffff, 0xdd0000, 0x0000dd];
             aiCars = aiCols.map((col, i) => {
                 const type = Math.floor(Math.random()*4);
                 const ai = createSupercar(type, col);
                 scene.add(ai);
-                return { mesh: ai, progress: 0.003 * (i+1), speed: 0.00032 + Math.random()*0.00006 };
+                const startProg = 0.003 * (i+1);
+                return { mesh: ai, progress: startProg, lastProgress: startProg, lap: 1, speed: 0.00032 + Math.random()*0.00006 };
             });
 
             for(let i=0; i<15; i++) {
@@ -326,6 +433,12 @@
 
         // --- 5. INPUTS & LOOP ---
         const keys = { w: false, s: false, a: false, d: false, space: false, shift: false };
+
+        function toggleCamera() {
+            isCockpit = !isCockpit;
+            document.getElementById('cam-mode-text').innerText = isCockpit ? "COCKPIT VIEW" : "CHASE VIEW";
+        }
+
         window.addEventListener('keydown', e => {
             if(e.code==='KeyW'||e.code==='ArrowUp') keys.w=true;
             if(e.code==='KeyS'||e.code==='ArrowDown') keys.s=true;
@@ -333,10 +446,7 @@
             if(e.code==='KeyD'||e.code==='ArrowRight') keys.d=true;
             if(e.code==='Space') keys.space=true;
             if(e.code==='ShiftLeft'||e.code==='ShiftRight') keys.shift=true;
-            if(e.code==='KeyC') {
-                isCockpit = !isCockpit;
-                document.getElementById('cam-mode-text').innerText = isCockpit ? "COCKPIT VIEW" : "CHASE VIEW";
-            }
+            if(e.code==='KeyC') toggleCamera();
         });
         window.addEventListener('keyup', e => {
             if(e.code==='KeyW'||e.code==='ArrowUp') keys.w=false;
@@ -346,6 +456,34 @@
             if(e.code==='Space') keys.space=false;
             if(e.code==='ShiftLeft'||e.code==='ShiftRight') keys.shift=false;
         });
+
+        // Mobile Touch Controls Binding (Supports Multi-Touch)
+        function bindTouchButton(btnId, keyName) {
+            const btn = document.getElementById(btnId);
+            const press = (e) => {
+                e.preventDefault();
+                keys[keyName] = true;
+                btn.classList.add('pressed');
+            };
+            const release = (e) => {
+                e.preventDefault();
+                keys[keyName] = false;
+                btn.classList.remove('pressed');
+            };
+            btn.addEventListener('touchstart', press, { passive: false });
+            btn.addEventListener('touchend', release, { passive: false });
+            btn.addEventListener('touchcancel', release, { passive: false });
+            btn.addEventListener('mousedown', press);
+            btn.addEventListener('mouseup', release);
+            btn.addEventListener('mouseleave', release);
+        }
+
+        bindTouchButton('btn-left', 'a');
+        bindTouchButton('btn-right', 'd');
+        bindTouchButton('btn-gas', 'w');
+        bindTouchButton('btn-brake', 's');
+        bindTouchButton('btn-drift', 'space');
+        bindTouchButton('btn-nitro', 'shift');
 
         function handleCollisions() {
             let cDist = Infinity, cPt = null;
@@ -399,7 +537,11 @@
             handleCollisions();
 
             aiCars.forEach(ai => {
+                const prevProg = ai.progress;
                 ai.progress = (ai.progress + ai.speed) % 1;
+                if (prevProg > 0.85 && ai.progress < 0.15) {
+                    ai.lap++;
+                }
                 const pt = trackCurve.getPoint(ai.progress), tan = trackCurve.getTangent(ai.progress);
                 ai.mesh.position.copy(pt); ai.mesh.lookAt(pt.clone().add(tan));
             });
@@ -433,7 +575,7 @@
             }
             if(lastProgress > 0.85 && pProg < 0.15) {
                 currentLap++;
-                if(currentLap > 3) {
+                if(currentLap > TOTAL_LAPS) {
                     gameRunning = false;
                     document.getElementById('hud').style.display = 'none';
                     document.getElementById('game-over-modal').style.display = 'flex';
@@ -447,7 +589,10 @@
 
             let rank = 1;
             const pScore = (currentLap-1) + pProg;
-            aiCars.forEach(ai => { if(ai.progress > pScore) rank++; });
+            aiCars.forEach(ai => {
+                const aiScore = (ai.lap-1) + ai.progress;
+                if(aiScore > pScore) rank++;
+            });
             document.getElementById('pos-val').innerText = ["1st","2nd","3rd","4th","5th","6th","7th","8th","9th"][Math.min(rank-1, 8)];
 
             document.getElementById('speed-val').innerText = Math.floor(Math.abs(currentSpeed)*160);
